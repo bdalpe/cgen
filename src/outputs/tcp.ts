@@ -5,6 +5,7 @@ import {Event} from "../index";
 interface TcpConfig {
 	host: string;
 	port: number;
+	keepAlive?: boolean;
 
 	[key: string]: unknown;
 }
@@ -38,6 +39,7 @@ export class Tcp extends AbstractOutput {
 	}
 
 	protected connected() {
+		this.client.setKeepAlive(this.config.keepAlive ?? true);
 		console.log("Client connected...");
 		if (this.connectTimeout) {
 			clearTimeout(this.connectTimeout);
@@ -84,8 +86,7 @@ export class Tcp extends AbstractOutput {
 			this.client.connect({
 				host: this.config.host,
 				port: this.config.port,
-				autoSelectFamily: true,
-				keepAlive: true
+				autoSelectFamily: true
 			});
 			// Set a timeout to detect connection failures
 			this.connectTimeout = setTimeout(() => {
