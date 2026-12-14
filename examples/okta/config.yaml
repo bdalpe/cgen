@@ -1,0 +1,65 @@
+generators:
+  okta:
+    interval: 1
+    samples:
+      - |
+        {
+          "eventType": "{{eventType}}",
+          "actor": {"type": "User", "displayName": "User-{{user}}"},
+          "outcome": {"result": "{{result}}"},
+          "target": [{"type": "Application", "displayName": "App-{{app}}"}],
+          "client": {
+            "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)",
+            "ipAddress": "{{ip}}"
+          }
+        }
+
+pipelines:
+  okta:
+    - type: token
+      token: eventType
+      pickFrom:
+        - user.session.start
+        - user.authentication.sso
+        - policy.evaluate_sign_on
+        - system.api_token.create
+        - system.api_token.revoke
+    - type: int
+      token: user
+      int: { min: 0, max: 999 }
+    - type: int
+      token: app
+      int: { min: 0, max: 99 }
+    - type: weighted
+      token: result
+      weightedPick:
+        - value: SUCCESS
+          weight: 4
+        - value: FAILURE
+          weight: 1
+    - type: ipaddr
+      token: ip
+      cidr: 192.0.2.0/24
+    - type: eval
+      expression: |
+        const log = JSON.parse(event.event);
+        log.uuid = crypto.randomUUID();
+        log.published = event.time.toISOString();
+        log.actor.id = crypto.randomUUID();
+        log.target[0].id = crypto.randomUUID();
+        if (log.outcome.result === "FAILURE") {
+          log.outcome.reason = log.eventType.startsWith("user.")
+            ? "Invalid credentials"
+            : "Access denied";
+        }
+        event.event = log;
+
+outputs:
+  console:
+    type: console
+
+routes:
+  - generator: okta
+    pipelines:
+      - okta
+    output: console
