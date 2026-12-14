@@ -28,25 +28,34 @@ export default defineConfig({
             link: '/config'
           },
           {
-            text: 'Generators',
-            link: '/config/generator'
-          },
-          {
-            text: 'Outputs',
-            link: '/config/output'
-          },
-          {
             text: 'Token Replacement',
             link: '/config/token'
           }
         ]
       },
       {
-        text: 'Replacement Functions',
+        text: 'Generators',
+        base: '/config/generator/',
+        items: generateSidebar({
+          scanStartPath: 'config/generator',
+          useTitleFromFileHeading: true,
+          useTitleFromFrontmatter: true,
+        })
+      },
+      {
+        text: 'Outputs',
+        base: '/config/output/',
+        items: generateSidebar({
+            scanStartPath: 'config/output',
+            useTitleFromFileHeading: true,
+            useTitleFromFrontmatter: true,
+          })
+      },
+      {
+        text: 'Pipeline Functions',
         base: '/config/pipeline/functions/',
         items: generateSidebar({
           scanStartPath: 'config/pipeline/functions',
-          excludePattern: ['token.md'],
           useTitleFromFileHeading: true,
           useTitleFromFrontmatter: true,
         })

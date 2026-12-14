@@ -1,10 +1,4 @@
-# Generators
-
-A generator is responsible for creating events on a scheduled basis.
-
-Currently, there is only a single generator available, the `interval` generator.
-
-## Interval Generator
+# Interval
 
 The interval generator creates events at a fixed interval. This interval is specified in seconds.
 
